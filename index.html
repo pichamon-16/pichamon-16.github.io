@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>พัทลุงทริป — จองที่พัก & เที่ยวครบ</title>
+  <meta name="description" content="เว็บตัวอย่างสำหรับจองที่พักและแนะนำสถานที่ท่องเที่ยวในจังหวัดพัทลุง — ค้นหาวันที่ ผู้เข้าพัก ราคา และดูสถานที่ฮิตได้ในหน้าเดียว" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🏝️</text></svg>">
+  <style>
+    :root { --bg:#0b1220; --panel:#0f172a; --text:#e5e7eb; --muted:#9ca3af; --accent:#38bdf8; --accent2:#22c55e; --ring:rgba(56,189,248,.35); --border: color-mix(in srgb, var(--text) 14%, transparent); --shadow:0 10px 30px rgba(2,6,23,.45) }
+    [data-theme="light"]{ --bg:#f8fafc; --panel:#ffffff; --text:#0b1220; --muted:#475569; --accent:#0891b2; --accent2:#16a34a; --ring:rgba(8,145,178,.25); --border: color-mix(in srgb, var(--text) 16%, transparent); --shadow:0 10px 24px rgba(15,23,42,.12) }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial;background:radial-gradient(1200px 600px at 80% -10%,rgba(56,189,248,.15),transparent 60%),radial-gradient(800px 500px at -20% 20%,rgba(34,197,94,.12),transparent 60%),var(--bg);color:var(--text);line-height:1.6}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .container{width:min(1180px,92%);margin:0 auto}
+
+    /* Navbar */
+    .nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);background: color-mix(in srgb, var(--bg) 75%, transparent); border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+    .logo{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--panel);box-shadow:var(--shadow)}
+    .actions{display:flex;align-items:center;gap:8px}
+    .btn{cursor:pointer;border:1px solid var(--border);padding:8px 12px;background:var(--panel);color:var(--text);border-radius:12px;box-shadow:var(--shadow)}
+    .btn.primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%, white));border:none;color:#fff}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--border);color:var(--muted);font-size:12px}
+
+    /* Hero */
+    .hero{padding:26px 0 16px}
+    .hero-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center}
+    .cover{aspect-ratio:16/10;border-radius:16px;background:linear-gradient(135deg, color-mix(in srgb,var(--accent) 35%, transparent), transparent), repeating-conic-gradient(from 45deg, color-mix(in srgb, var(--text) 6%, transparent) 0 15deg, transparent 15deg 30deg)}
+    @media(max-width:900px){ .hero-inner{grid-template-columns:1fr} }
+
+    /* Search Bar */
+    .searchbar{display:grid;grid-template-columns:repeat(12,1fr);gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:10px;margin-top:10px}
+    .searchbar>div{grid-column:span 12}
+    @media(min-width:780px){ .searchbar>div{grid-column:span 3} .searchbar .submit{grid-column:span 12} }
+    .input{display:flex;flex-direction:column;gap:6px}
+    .input input, .input select{padding:10px;border-radius:12px;background:transparent;border:1px solid var(--border);color:var(--text)}
+
+    /* Layout */
+    main{padding:18px 0 40px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+    .sidebar{grid-column:span 12}
+    .content{grid-column:span 12}
+    @media(min-width:1024px){ .sidebar{grid-column:span 3} .content{grid-column:span 9} }
+
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+    .section-title{margin:0 0 10px;font-size:18px}
+
+    /* Cards */
+    .list{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .card{grid-column:span 12;background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+    @media(min-width:640px){ .card{grid-column:span 6} }
+    @media(min-width:1100px){ .card{grid-column:span 4} }
+    .imgbox{aspect-ratio:4/3;background:linear-gradient(135deg, color-mix(in srgb,var(--accent) 35%, transparent), transparent)}
+    .card-body{padding:12px 14px 16px;display:grid;gap:8px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .rating{color:#fbbf24}
+    .price{font-weight:800}
+
+    /* Drawer / Modal */
+    .drawer{position:fixed;inset:0 0 0 auto;width:min(420px,100%);transform:translateX(100%);transition:transform .25s ease;z-index:60;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column}
+    .backdrop{position:fixed;inset:0;background:rgba(2,6,23,.55);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:55}
+    .drawer.open{transform:none}
+    .backdrop.show{opacity:1;pointer-events:auto}
+    .drawer header, .drawer footer{padding:14px 16px;border-bottom:1px solid var(--border)}
+    .drawer footer{border-top:1px solid var(--border);margin-top:auto}
+
+    dialog{border-radius:16px;border:1px solid var(--border);background:var(--panel);color:var(--text)}
+    dialog::backdrop{background:rgba(2,6,23,.5)}
+
+    /* Toast */
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;transition:all .25s ease;z-index:80;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    footer{margin-top:40px;padding:24px 0 60px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#" aria-label="หน้าแรก">
+        <span class="logo">🏕️</span>
+        <span>พัทลุงทริป</span>
+      </a>
+      <nav aria-label="เมนูหลัก" class="actions">
+        <a class="btn" href="#stays">ที่พัก</a>
+        <a class="btn" href="#attractions">สถานที่ท่องเที่ยว</a>
+        <a class="btn" href="#contact">ติดต่อ</a>
+        <button class="btn" id="themeToggle" aria-pressed="false">ธีม</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="pill">ค้นหา & จองง่ายในพัทลุง ✨</div>
+        <h1 style="margin:.4rem 0 0">จองที่พักใกล้ที่เที่ยวดัง — ทะเลน้อย, เขาอกทะลุ ฯลฯ</h1>
+        <p style="margin:.2rem 0 0;color:var(--muted);max-width:60ch">เลือกวันที่ ผู้เข้าพัก และงบประมาณ จากนั้นดูตัวเลือกที่พัก พร้อมอ่านรีวิว เก็บลิสต์โปรด และจองได้ในไม่กี่คลิก</p>
+        <div class="searchbar panel">
+          <div class="input">
+            <label>เช็คอิน
+              <input id="checkin" type="date" />
+            </label>
+          </div>
+          <div class="input">
+            <label>เช็คเอาท์
+              <input id="checkout" type="date" />
+            </label>
+          </div>
+          <div class="input">
+            <label>ผู้เข้าพัก
+              <select id="guests">
+                <option value="1">1 คน</option>
+                <option value="2" selected>2 คน</option>
+                <option value="3">3 คน</option>
+                <option value="4">4 คน</option>
+                <option value="5">5 คน</option>
+              </select>
+            </label>
+          </div>
+          <div class="input">
+            <label>อำเภอในพัทลุง
+              <select id="district">
+                <option value="all" selected>ทั้งหมด</option>
+                <option>เมืองพัทลุง</option>
+                <option>ควนขนุน</option>
+                <option>ศรีนครินทร์</option>
+                <option>กงหรา</option>
+                <option>ป่าบอน</option>
+                <option>ปากพะยูน</option>
+                <option>ศรีบรรพต</option>
+                <option>ตะโหมด</option>
+                <option>ศาลาเสือ</option>
+              </select>
+            </label>
+          </div>
+          <div class="input">
+            <label>ช่วงราคา/คืน (บาท)
+              <div style="display:flex;gap:8px">
+                <input id="minPrice" type="number" placeholder="ต่ำสุด" min="0">
+                <input id="maxPrice" type="number" placeholder="สูงสุด" min="0">
+              </div>
+            </label>
+          </div>
+          <div class="input">
+            <label>คะแนนรีวิวขั้นต่ำ
+              <select id="minRating">
+                <option value="0">ไม่กำหนด</option>
+                <option value="7">7+</option>
+                <option value="8" selected>8+</option>
+                <option value="9">9+</option>
+              </select>
+            </label>
+          </div>
+          <div class="input submit" style="grid-column:1/-1">
+            <button id="searchBtn" class="btn primary" style="width:100%">ค้นหาที่พัก</button>
+          </div>
+        </div>
+      </div>
+      <div class="cover" aria-hidden="true" title="Phatthalung scenic placeholder"></div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="grid">
+      <aside class="sidebar">
+        <div class="panel">
+          <h2 class="section-title">แผนที่ (ตัวอย่าง)</h2>
+          <div style="height:260px;border:1px dashed var(--border);border-radius:14px;display:grid;place-items:center;color:var(--muted)">พื้นที่แผนที่ — ใส่แผนที่จริงภายหลัง</div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <span class="pill">ทะเลน้อย</span>
+            <span class="pill">เขาอกทะลุ</span>
+            <span class="pill">วังสายทอง</span>
+            <span class="pill">ตลาดน้ำคลองแดน</span>
+          </div>
+        </div>
+      </aside>
+
+      <section id="stays" class="content">
+        <div class="row" style="margin:0 0 10px">
+          <h2 class="section-title" style="margin:0">ที่พักแนะนำ</h2>
+          <div class="pill" id="resultInfo">พบ 0 แห่ง</div>
+        </div>
+        <div class="list" id="stayList" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section id="attractions" class="panel" style="margin-top:18px">
+      <h2 class="section-title">สถานที่ท่องเที่ยวยอดนิยม</h2>
+      <div class="list">
+        <article class="card">
+          <div class="imgbox" style="background-image:url('');background-size:cover"></div>
+          <div class="card-body">
+            <div class="row"><strong>ทะเลน้อย (Thale Noi)</strong><span class="pill">ควนขนุน</span></div>
+            <p style="color:var(--muted);margin:0">อุทยานนกน้ำและทุ่งดอกบัว สวยงามยามเช้า เหมาะกับล่องเรือดูนก</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="imgbox"></div>
+          <div class="card-body">
+            <div class="row"><strong>เขาอกทะลุ</strong><span class="pill">เมืองพัทลุง</span></div>
+            <p style="color:var(--muted);margin:0">แลนด์มาร์กประจำจังหวัด ปีนชมวิวเมืองและทะเลสาบ</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="imgbox"></div>
+          <div class="card-body">
+            <div class="row"><strong>น้ำตกวังสายทอง</strong><span class="pill">ควนขนุน</span></div>
+            <p style="color:var(--muted);margin:0">น้ำตกชั้นหินปูนสีสวย เล่นน้ำได้ในฤดูเหมาะสม</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="panel" style="margin-top:18px">
+      <h2 class="section-title">ติดต่อเรา</h2>
+      <form onsubmit="event.preventDefault();alert('ส่งข้อความเรียบร้อย!');" style="display:grid;gap:10px">
+        <label>ชื่อ <input type="text" required class="in"></label>
+        <label>อีเมล <input type="email" required class="in"></label>
+        <label>ข้อความ <textarea rows="4" required class="in"></textarea></label>
+        <button class="btn" type="submit" style="justify-self:start">ส่งข้อความ</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Booking Dialog -->
+  <dialog id="bookingDialog">
+    <form method="dialog" id="bookingForm" style="margin:0;padding:16px;display:grid;gap:10px">
+      <h3 style="margin:0">ยืนยันการจอง</h3>
+      <div id="bkSummary" style="color:var(--muted)">—</div>
+      <label>ชื่อผู้จอง <input id="bkName" required></label>
+      <label>เบอร์โทร <input id="bkPhone" type="tel" required></label>
+      <div class="row"><button class="btn" value="cancel">ยกเลิก</button><button class="btn primary" value="default">ยืนยัน</button></div>
+    </form>
+  </dialog>
+
+  <div class="backdrop" id="backdrop" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">บันทึกรายการโปรดแล้ว</div>
+
+  <footer>
+    <div class="container"><small>© <span id="year"></span> พัทลุงทริป — ตัวอย่างเพื่อการศึกษา</small></div>
+  </footer>
+
+  <script>
+    // ===== Demo data =====
+    const STAYS = [
+      { id:'s1', name:'ลา กูน่า เลคไซด์', district:'ควนขนุน', rating:9.1, price:1200, img:'', tags:['ใกล้ทะเลน้อย','อาหารเช้า'], desc:'ห้องพักติดวิวทะเลสาบ ท่าเรือใกล้ ๆ', rooms:5 },
+      { id:'s2', name:'บ้านริมเล พัทลุง', district:'ปากพะยูน', rating:8.7, price:980, img:'', tags:['ติดทะเล','สงบ'], desc:'โฮมสเตย์บรรยากาศดี เหมาะกับครอบครัว', rooms:3 },
+      { id:'s3', name:'ฟอเรสต์ ลอดจ์', district:'ศรีนครินทร์', rating:9.3, price:1750, img:'', tags:['ธรรมชาติ','เหมาะกับกลุ่ม'], desc:'ใกล้น้ำตกวังสายทอง', rooms:4 },
+      { id:'s4', name:'ซิตี้โฮเทล พัทลุง', district:'เมืองพัทลุง', rating:8.2, price:850, img:'', tags:['ใจกลางเมือง','ใกล้ตลาด'], desc:'เดินทางสะดวก ใกล้รถไฟ', rooms:10 },
+      { id:'s5', name:'วิวเขาอกทะลุ รีทรีต', district:'เมืองพัทลุง', rating:9.0, price:1450, img:'', tags:['วิวเขา','โรแมนติก'], desc:'ชมพระอาทิตย์ขึ้นยามเช้า', rooms:2 },
+    ];
+
+    const $ = s=>document.querySelector(s); const $$ = s=>Array.from(document.querySelectorAll(s));
+    const state = { favorites: JSON.parse(localStorage.getItem('ptl_favs')||'[]'), search: { in:'', out:'', guests:2, dist:'all', min:'', max:'', rate:8 } };
+    const money = n => '฿' + n.toLocaleString('th-TH');
+
+    // Theme
+    const root = document.documentElement; const savedTheme = localStorage.getItem('theme')||'dark'; if(savedTheme==='light') root.setAttribute('data-theme','light');
+    $('#themeToggle').addEventListener('click',()=>{ const light = root.getAttribute('data-theme')==='light'; root.setAttribute('data-theme', light?'':'light'); localStorage.setItem('theme', light?'dark':'light'); })
+
+    // Search inputs
+    $('#guests').addEventListener('change', e=> state.search.guests = +e.target.value);
+    $('#district').addEventListener('change', e=> state.search.dist = e.target.value);
+    $('#minPrice').addEventListener('input', e=> state.search.min = e.target.value);
+    $('#maxPrice').addEventListener('input', e=> state.search.max = e.target.value);
+    $('#minRating').addEventListener('change', e=> state.search.rate = +e.target.value);
+    $('#checkin').addEventListener('change', e=> state.search.in = e.target.value);
+    $('#checkout').addEventListener('change', e=> state.search.out = e.target.value);
+    $('#searchBtn').addEventListener('click', renderStays);
+
+    function renderStays(){
+      const list = $('#stayList'); list.innerHTML='';
+      let items = STAYS.slice();
+      const {dist,min,max,rate} = state.search; const minN = min===''?0:+min; const maxN = max===''?Infinity:+max;
+      if(dist!=='all') items = items.filter(s=> s.district===dist);
+      items = items.filter(s=> s.price>=minN && s.price<=maxN && s.rating>=rate);
+
+      $('#resultInfo').textContent = `พบ ${items.length} แห่ง`;
+
+      for(const s of items){
+        const card = document.createElement('article'); card.className='card'; card.innerHTML = `
+          <div class="imgbox" style="background-image:url('${s.img||''}');background-size:cover;background-position:center"></div>
+          <div class="card-body">
+            <div class="row"><strong>${s.name}</strong><span class="pill">${s.district}</span></div>
+            <div class="row"><span class="rating">★ ${s.rating}</span><span class="price">${money(s.price)}/คืน</span></div>
+            <p style="color:var(--muted);margin:0">${s.desc}</p>
+            <div class="row" style="margin-top:6px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">${s.tags.map(t=>`<span class='pill'>${t}</span>`).join('')}</div>
+              <div style="display:flex;gap:8px">
+                <button class="btn" data-fav="${s.id}">❤</button>
+                <button class="btn primary" data-book="${s.id}">จองเลย</button>
+              </div>
+            </div>
+          </div>`;
+        list.appendChild(card);
+      }
+
+      // bind buttons
+      $$('[data-fav]').forEach(b=> b.addEventListener('click', e=>{ const id=e.currentTarget.getAttribute('data-fav'); toggleFav(id); }));
+      $$('[data-book]').forEach(b=> b.addEventListener('click', e=>{ const id=e.currentTarget.getAttribute('data-book'); openBooking(id); }));
+    }
+
+    function toggleFav(id){
+      const i = state.favorites.indexOf(id);
+      if(i===-1) state.favorites.push(id); else state.favorites.splice(i,1);
+      localStorage.setItem('ptl_favs', JSON.stringify(state.favorites));
+      toast(i===-1? 'บันทึกรายการโปรดแล้ว':'ลบออกจากรายการโปรดแล้ว');
+    }
+
+    function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=> t.classList.remove('show'), 1200) }
+
+    // Booking dialog
+    const dlg = $('#bookingDialog');
+    function openBooking(id){
+      const s = STAYS.find(x=>x.id===id);
+      const {in:ci,out:co,guests} = state.search;
+      if(!ci || !co){ toast('กรุณาเลือกวันที่เช็คอิน/เช็คเอาท์'); return; }
+      const nights = Math.max( (new Date(co)-new Date(ci))/(1000*60*60*24), 1);
+      $('#bkSummary').textContent = `${s.name} — ${guests} คน, ${nights} คืน (${ci} → ${co}) | รวมโดยประมาณ ${money(s.price*nights)}`;
+      dlg.showModal();
+      dlg.dataset.id = id;
+    }
+
+    $('#bookingForm').addEventListener('submit', (e)=>{
+      const id = dlg.dataset.id; const s = STAYS.find(x=>x.id===id);
+      if(!$('#bkName').value || !$('#bkPhone').value){ e.preventDefault(); toast('กรอกข้อมูลให้ครบ'); return }
+      dlg.close(); toast('จองสำเร็จ (ตัวอย่าง)');
+      // ที่นี่สามารถเชื่อมต่อ API จองจริงได้ภายหลัง
+    });
+
+    // Init
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderStays();
+  </script>
+</body>
+</html>
